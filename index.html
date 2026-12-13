@@ -249,7 +249,6 @@
       </div>
     </div>
 
-    <!-- WHITEBOARD SECTION -->
     <div id="section-draw" class="section-container">
       <div class="glass-card">
         <div class="section-header draw-header"><span>🎨 Collaborative Whiteboard</span></div>
@@ -379,11 +378,9 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
-    // --- SOUND EFFECTS ---
-    const soundPop = new Audio('data:audio/mp3;base64,//OExAAAAANIAAAAAExBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq');
+    const soundPop = new Audio('data:audio/mp3;base64,//OExAAAAANIAAAAAExBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq');
     const soundDice = new Audio('data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');
 
-    // --- CONFETTI ENGINE ---
     const canvas = document.getElementById('confetti-canvas');
     const ctx = canvas.getContext('2d');
     let confettiParticles = [];
@@ -421,96 +418,6 @@
     var c4BoardData = [["","","","","","",""],["","","","","","",""],["","","","","","",""],["","","","","","",""],["","","","","","",""],["","","","","","",""]];
     var c4MyTurn = true;
 
-    // --- WHITEBOARD LOGIC ---
-    const paintCanvas = document.getElementById('paint-canvas');
-    const paintCtx = paintCanvas.getContext('2d');
-    let isDrawing = false;
-    let lastX = 0, lastY = 0;
-    let currentColor = "#ff3e6c";
-    let currentSize = 5;
-
-    function resizeCanvas() {
-      // Save current drawing
-      const tempCanvas = document.createElement('canvas');
-      tempCanvas.width = paintCanvas.width; tempCanvas.height = paintCanvas.height;
-      tempCanvas.getContext('2d').drawImage(paintCanvas, 0, 0);
-      
-      // Resize based on container
-      paintCanvas.width = paintCanvas.offsetWidth;
-      paintCanvas.height = paintCanvas.offsetHeight;
-      
-      // Restore drawing
-      paintCtx.drawImage(tempCanvas, 0, 0);
-    }
-    
-    // Set initial size when switching to draw tab
-    window.addEventListener('resize', resizeCanvas);
-    document.getElementById('draw-color').addEventListener('input', (e) => currentColor = e.target.value);
-    document.getElementById('draw-size').addEventListener('input', (e) => currentSize = e.target.value);
-
-    function getMousePos(e) {
-      const rect = paintCanvas.getBoundingClientRect();
-      const x = (e.clientX || (e.touches && e.touches[0].clientX)) - rect.left;
-      const y = (e.clientY || (e.touches && e.touches[0].clientY)) - rect.top;
-      return { x, y };
-    }
-
-    function startDraw(e) {
-      isDrawing = true;
-      const pos = getMousePos(e);
-      lastX = pos.x; lastY = pos.y;
-    }
-
-    function draw(e) {
-      if (!isDrawing) return;
-      e.preventDefault();
-      const pos = getMousePos(e);
-      
-      // Draw locally
-      paintCtx.beginPath();
-      paintCtx.moveTo(lastX, lastY);
-      paintCtx.lineTo(pos.x, pos.y);
-      paintCtx.strokeStyle = currentColor;
-      paintCtx.lineWidth = currentSize;
-      paintCtx.lineCap = 'round';
-      paintCtx.stroke();
-
-      // Send to other player
-      socket.emit('draw', { roomId: currentRoom, x1: lastX, y1: lastY, x2: pos.x, y2: pos.y, color: currentColor, size: currentSize });
-
-      lastX = pos.x; lastY = pos.y;
-    }
-
-    function stopDraw() { isDrawing = false; }
-
-    paintCanvas.addEventListener('mousedown', startDraw);
-    paintCanvas.addEventListener('mousemove', draw);
-    paintCanvas.addEventListener('mouseup', stopDraw);
-    paintCanvas.addEventListener('mouseout', stopDraw);
-
-    paintCanvas.addEventListener('touchstart', startDraw, {passive: false});
-    paintCanvas.addEventListener('touchmove', draw, {passive: false});
-    paintCanvas.addEventListener('touchend', stopDraw);
-
-    socket.on('drawData', (data) => {
-      paintCtx.beginPath();
-      paintCtx.moveTo(data.x1, data.y1);
-      paintCtx.lineTo(data.x2, data.y2);
-      paintCtx.strokeStyle = data.color;
-      paintCtx.lineWidth = data.size;
-      paintCtx.lineCap = 'round';
-      paintCtx.stroke();
-    });
-
-    document.getElementById('clear-board').addEventListener('click', () => {
-      paintCtx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
-      socket.emit('clearBoard', currentRoom);
-    });
-    socket.on('clearBoardData', () => {
-      paintCtx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
-    });
-
-    // --- REST OF APP ---
     socket.on('onlineCount', function(count) { document.getElementById('online-count').textContent = count; });
 
     document.getElementById('leave-room-btn').addEventListener('click', function() {
@@ -560,7 +467,7 @@
       ['chat','games','video','browse','draw'].forEach(t => { document.getElementById('section-' + t).classList.remove('active'); document.getElementById('tab-' + t).classList.remove('active'); });
       document.getElementById('section-' + tabName).classList.add('active'); document.getElementById('tab-' + tabName).classList.add('active');
       if (tabName === 'video' && !videoStarted) { startVideo(); videoStarted = true; }
-      if (tabName === 'draw') { setTimeout(resizeCanvas, 50); } // Resize canvas to fit screen
+      if (tabName === 'draw') { setTimeout(resizeCanvas, 50); }
     }
 
     function goToMenu() {
@@ -736,7 +643,7 @@
     socket.on('syncGames', function(data) { currentGameData = data; updateBoardVisuals(); updateSnakeStatus(); });
 
     var myTurn = "X";
-    var KLIPY_API_KEY = "YmRgEsYpufIBejE1PcoL6w9GmqUQmh0R7XaBsT3PMiCACgxyeilnGa8iEfz9Gm3BT"; 
+    var KLIPY_API_KEY = "mRgEsYpufIBejE1PcoL6w9GmqUQmh0R7XaBsT3PMiCACgxyeilnGa8iEfz9Gm3BT"; 
 
     var jitsiFrame = document.getElementById('jitsi-frame');
     function startVideo() { var jitsiRoomName = "LoveConnect_" + currentRoom; jitsiFrame.src = "https://meet.jit.si/" + jitsiRoomName + "#config.prejoinPageEnabled=false"; }
@@ -763,7 +670,7 @@
       if (e.key === 'Enter') {
         var query = gifSearch.value;
         if (query) {
-          fetch(`https://api.klipy.com/v1/gifs/search?q=${query}&key=${"mRgEsYpufIBejE1PcoL6w9GmqUQmh0R7XaBsT3PMiCACgxyeilnGa8iEfz9Gm3BT")
+          fetch(`https://api.klipy.com/v1/gifs/search?q=${query}&key=${"mRgEsYpufIBejE1PcoL6w9GmqUQmh0R7XaBsT3PMiCACgxyeilnGa8iEfz9Gm3BT"}&limit=6`)
             .then(response => response.json())
             .then(data => {
               gifResults.innerHTML = "";
@@ -801,6 +708,60 @@
       container.appendChild(item); container.scrollTop = container.scrollHeight;
     }
     socket.on('chat message', function(msg) { renderMessage(msg, messages); });
+
+    // --- WHITEBOARD LOGIC ---
+    const paintCanvas = document.getElementById('paint-canvas');
+    const paintCtx = paintCanvas.getContext('2d');
+    let isDrawing = false;
+    let lastX = 0, lastY = 0;
+    let currentColor = "#ff3e6c";
+    let currentSize = 5;
+
+    function resizeCanvas() {
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = paintCanvas.width; tempCanvas.height = paintCanvas.height;
+      tempCanvas.getContext('2d').drawImage(paintCanvas, 0, 0);
+      paintCanvas.width = paintCanvas.offsetWidth;
+      paintCanvas.height = paintCanvas.offsetHeight;
+      paintCtx.drawImage(tempCanvas, 0, 0);
+    }
+    
+    window.addEventListener('resize', resizeCanvas);
+    document.getElementById('draw-color').addEventListener('input', (e) => currentColor = e.target.value);
+    document.getElementById('draw-size').addEventListener('input', (e) => currentSize = e.target.value);
+
+    function getMousePos(e) {
+      const rect = paintCanvas.getBoundingClientRect();
+      const x = (e.clientX || (e.touches && e.touches[0].clientX)) - rect.left;
+      const y = (e.clientY || (e.touches && e.touches[0].clientY)) - rect.top;
+      return { x, y };
+    }
+
+    function startDraw(e) { isDrawing = true; const pos = getMousePos(e); lastX = pos.x; lastY = pos.y; }
+    function draw(e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pos = getMousePos(e);
+      paintCtx.beginPath(); paintCtx.moveTo(lastX, lastY); paintCtx.lineTo(pos.x, pos.y); paintCtx.strokeStyle = currentColor; paintCtx.lineWidth = currentSize; paintCtx.lineCap = 'round'; paintCtx.stroke();
+      socket.emit('draw', { roomId: currentRoom, x1: lastX, y1: lastY, x2: pos.x, y2: pos.y, color: currentColor, size: currentSize });
+      lastX = pos.x; lastY = pos.y;
+    }
+    function stopDraw() { isDrawing = false; }
+
+    paintCanvas.addEventListener('mousedown', startDraw);
+    paintCanvas.addEventListener('mousemove', draw);
+    paintCanvas.addEventListener('mouseup', stopDraw);
+    paintCanvas.addEventListener('mouseout', stopDraw);
+    paintCanvas.addEventListener('touchstart', startDraw, {passive: false});
+    paintCanvas.addEventListener('touchmove', draw, {passive: false});
+    paintCanvas.addEventListener('touchend', stopDraw);
+
+    socket.on('drawData', (data) => {
+      paintCtx.beginPath(); paintCtx.moveTo(data.x1, data.y1); paintCtx.lineTo(data.x2, data.y2); paintCtx.strokeStyle = data.color; paintCtx.lineWidth = data.size; paintCtx.lineCap = 'round'; paintCtx.stroke();
+    });
+
+    document.getElementById('clear-board').addEventListener('click', () => { paintCtx.clearRect(0, 0, paintCanvas.width, paintCanvas.height); socket.emit('clearBoard', currentRoom); });
+    socket.on('clearBoardData', () => { paintCtx.clearRect(0, 0, paintCanvas.width, paintCanvas.height); });
   </script>
 </body>
 </html>

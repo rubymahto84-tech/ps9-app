@@ -21,6 +21,13 @@ io.on('connection', (socket) => {
   socket.on('disconnect', () => {
     onlineUsers--;
     io.emit('onlineCount', onlineUsers);
+    
+    // Cleanup rooms if a user disconnects
+    for (let roomId in activeRooms) {
+      let room = activeRooms[roomId];
+      if (room.p1Id === socket.id) room.p1Id = null;
+      if (room.p2Id === socket.id) room.p2Id = null;
+    }
   });
 
   socket.on('joinRoom', (roomId) => {
@@ -134,10 +141,7 @@ io.on('connection', (socket) => {
 
     if (placed) {
       room.c4Turn = room.c4Turn === 1 ? 2 : 1;
-      
-      // Check for Connect 4 Win
       let winner = checkC4Win(room.c4Board);
-      
       io.to(data.roomId).emit('c4Update', { board: room.c4Board, turn: room.c4Turn, winner: winner });
     }
   });
@@ -150,13 +154,8 @@ io.on('connection', (socket) => {
     }
   });
 
-  // WHITEBOARD SYNC
-  socket.on('draw', (data) => {
-    socket.to(data.roomId).emit('drawData', data);
-  });
-  socket.on('clearBoard', (roomId) => {
-    socket.to(roomId).emit('clearBoardData');
-  });
+  socket.on('draw', (data) => { socket.to(data.roomId).emit('drawData', data); });
+  socket.on('clearBoard', (roomId) => { socket.to(roomId).emit('clearBoardData'); });
 
   socket.on('rollSnakesDice', (roomId) => {
     const room = activeRooms[roomId];
@@ -185,30 +184,10 @@ io.on('connection', (socket) => {
 });
 
 function checkC4Win(board) {
-  // Horizontal
-  for (let r = 0; r < 6; r++) {
-    for (let c = 0; c < 4; c++) {
-      if (board[r][c] !== "" && board[r][c] === board[r][c+1] && board[r][c] === board[r][c+2] && board[r][c] === board[r][c+3]) return board[r][c];
-    }
-  }
-  // Vertical
-  for (let c = 0; c < 7; c++) {
-    for (let r = 0; r < 3; r++) {
-      if (board[r][c] !== "" && board[r][c] === board[r+1][c] && board[r][c] === board[r+2][c] && board[r][c] === board[r+3][c]) return board[r][c];
-    }
-  }
-  // Diagonal \
-  for (let r = 0; r < 3; r++) {
-    for (let c = 0; c < 4; c++) {
-      if (board[r][c] !== "" && board[r][c] === board[r+1][c+1] && board[r][c] === board[r+2][c+2] && board[r][c] === board[r+3][c+3]) return board[r][c];
-    }
-  }
-  // Diagonal /
-  for (let r = 0; r < 3; r++) {
-    for (let c = 3; c < 7; c++) {
-      if (board[r][c] !== "" && board[r][c] === board[r+1][c-1] && board[r][c] === board[r+2][c-2] && board[r][c] === board[r+3][c-3]) return board[r][c];
-    }
-  }
+  for (let r = 0; r < 6; r++) { for (let c = 0; c < 4; c++) { if (board[r][c] !== "" && board[r][c] === board[r][c+1] && board[r][c] === board[r][c+2] && board[r][c] === board[r][c+3]) return board[r][c]; } }
+  for (let c = 0; c < 7; c++) { for (let r = 0; r < 3; r++) { if (board[r][c] !== "" && board[r][c] === board[r+1][c] && board[r][c] === board[r+2][c] && board[r][c] === board[r+3][c]) return board[r][c]; } }
+  for (let r = 0; r < 3; r++) { for (let c = 0; c < 4; c++) { if (board[r][c] !== "" && board[r][c] === board[r+1][c+1] && board[r][c] === board[r+2][c+2] && board[r][c] === board[r+3][c+3]) return board[r][c]; } }
+  for (let r = 0; r < 3; r++) { for (let c = 3; c < 7; c++) { if (board[r][c] !== "" && board[r][c] === board[r+1][c-1] && board[r][c] === board[r+2][c-2] && board[r][c] === board[r+3][c-3]) return board[r][c]; } }
   return null;
 }
 
