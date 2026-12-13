@@ -69,7 +69,7 @@
     #rps-result { font-size: 24px; font-weight: bold; margin-top: 20px; text-shadow: 0 0 15px #fff; }
     #rps-score { font-size: 18px; margin-top: 10px; color: #a89fcc; }
 
-    /* --- REAL LUDO BOARD --- */
+    /* --- LUDO BOARD --- */
     #ludo-status { font-size: 18px; font-weight: bold; margin-bottom: 10px; color: #fff; text-shadow: 0 0 10px #9837ff; }
     #real-ludo-board { display: grid; grid-template-columns: repeat(15, 1fr); grid-template-rows: repeat(15, 1fr); width: 100%; max-width: 450px; aspect-ratio: 1; background: #111; border: 3px solid #555; border-radius: 10px; overflow: hidden; }
     .l-cell { border: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: center; align-items: center; position: relative; }
@@ -90,65 +90,93 @@
     #ludo-dice { font-size: 40px; font-weight: bold; width: 60px; height: 60px; background: rgba(0,0,0,0.5); border: 2px solid #9837ff; border-radius: 10px; display: flex; justify-content: center; align-items: center; }
     #ludo-roll-btn { padding: 15px 25px; background: #9837ff; color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 16px;}
 
-    /* --- 100-SQUARE SNAKES & LADDERS BOARD --- */
+    /* --- POLISHED SNAKES & LADDERS --- */
+    #snakes-section {
+      justify-content: flex-start;
+      padding-top: 10px;
+    }
+    
+    .snakes-game-wrapper {
+      display: flex;
+      flex-direction: row;
+      gap: 20px;
+      width: 100%;
+      max-width: 800px;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 800px) {
+      .snakes-game-wrapper { flex-direction: column; align-items: center; }
+    }
+
     #snakes-board { 
       display: grid; 
       grid-template-columns: repeat(10, 1fr); 
       grid-template-rows: repeat(10, 1fr);
-      gap: 1px; 
+      gap: 2px; 
       width: 100%; 
       max-width: 500px; 
       aspect-ratio: 1;
       background: #222; 
-      padding: 2px; 
+      padding: 4px; 
       border-radius: 10px; 
-      margin: 15px 0; 
-      border: 2px solid #555; 
+      border: 3px solid #444; 
       position: relative;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     }
     
     .sq { 
-      background: rgba(255, 255, 255, 0.1); 
+      background: #e0e0e0; 
       display: flex; 
-      flex-direction: column; 
       align-items: center; 
       justify-content: center; 
-      font-size: 10px; 
+      font-size: 11px; 
       font-weight: bold; 
-      color: rgba(255, 255, 255, 0.7); 
+      color: #333; 
       position: relative; 
-      border-radius: 2px; 
+      border-radius: 4px; 
+      transition: all 0.3s;
     }
     
-    /* Ladders and Snakes base colors */
-    .sq.ladder-start { background: #4caf50; color: #fff; }
-    .sq.snake-start { background: #f44336; color: #fff; }
+    .sq:nth-child(even) { background: #f5f5f5; }
+    
+    /* Start and End specific colors */
+    .sq.ladder { background: #c8e6c9; color: #1b5e20; }
+    .sq.snake { background: #ffcdd2; color: #b71c1c; }
 
     /* Player Pieces */
-    .piece { width: 14px; height: 14px; border-radius: 50%; position: absolute; border: 1px solid #fff; box-shadow: 0 0 5px currentColor; z-index: 10; }
-    .piece.p1 { background: #82b1ff; color: #82b1ff; top: 2px; left: 2px; }
-    .piece.p2 { background: #ff6ec7; color: #ff6ec7; bottom: 2px; right: 2px; }
-    
-    /* Visual Dice */
+    .piece { width: 18px; height: 18px; border-radius: 50%; position: absolute; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.5); z-index: 10; }
+    .piece.p1 { background: #2196f3; top: -5px; left: -5px; }
+    .piece.p2 { background: #e91e63; bottom: -5px; right: -5px; }
+
+    /* Controls Box (Dice + Roll Button) */
+    .snakes-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      background: rgba(0,0,0,0.6);
+      padding: 20px;
+      border-radius: 15px;
+      border: 1px solid rgba(255,255,255,0.1);
+      min-width: 200px;
+    }
+
+    #snake-status { font-weight: bold; color: #fff; font-size: 16px; text-align: center; margin-bottom: 5px; }
+
     #dice-display { 
-      font-size: 60px; 
-      width: 80px; 
-      height: 80px; 
-      background: #fff; 
-      color: #000;
-      border-radius: 15px; 
-      display: flex; 
-      justify-content: center; 
-      align-items: center; 
-      box-shadow: 0 10px 20px rgba(0,0,0,0.5), inset 0 -5px 10px rgba(0,0,0,0.2);
-      margin: 15px 0;
-      transition: transform 0.5s ease;
+      font-size: 80px; 
+      line-height: 1;
+      color: #fff;
+      margin: 10px 0;
+      text-shadow: 0 4px 10px rgba(0,0,0,0.5);
     }
 
     .btn { padding: 16px 25px; font-size: 16px; cursor: pointer; border-radius: 12px; font-weight: bold; width: 100%; max-width: 320px; transition: 0.3s; margin-top: 15px; background: rgba(0,0,0,0.4); color: #fff; border: 1px solid #9837ff; text-transform: uppercase; letter-spacing: 2px; }
     .btn:hover { background: #9837ff; box-shadow: 0 0 30px #9837ff; }
     #resetBtn, #resetRpsBtn { border-color: #ff0055; } #resetBtn:hover, #resetRpsBtn:hover { background: #ff0055; }
-    #rollDiceBtn { border-color: #00ff80; } #rollDiceBtn:hover { background: #00ff80; color: #000; }
+    #rollDiceBtn { border-color: #00ff80; width: 100%; max-width: 200px; } #rollDiceBtn:hover { background: #00ff80; color: #000; }
     .back-btn { border-color: #666; color: #999; max-width: 200px; font-size: 14px; margin: 20px auto 0; box-shadow: none; } .back-btn:hover { background: #666; color: #fff; }
 
     #messages { list-style-type: none; margin: 0; padding: 20px; flex-grow: 1; overflow-y: auto; background: rgba(0,0,0,0.3); display: flex; flex-direction: column; }
@@ -180,6 +208,7 @@
       .icon-btn { width: 40px; height: 40px; font-size: 16px; margin-right: 5px; }
       #input { padding: 0 10px; font-size: 14px; }
       #emoji-picker { width: 200px; grid-template-columns: repeat(5, 1fr); }
+      #snakes-board { max-width: 350px; }
     }
   </style>
 </head>
@@ -260,14 +289,24 @@
             <button class="btn back-btn" id="back-rps">⬅ Back to Menu</button>
           </div>
 
+          <!-- NEW SNAKES & LADDERS LAYOUT -->
           <div id="snakes-section">
-            <h3 style="color: #fff; margin-top: 0; text-shadow: 0 0 15px #9837ff;">Snakes & Ladders</h3>
-            <div id="snake-status" style="font-weight: bold; margin-bottom: 5px; color: #fff;">Waiting...</div>
-            <div id="dice-display">🎲</div>
-            <div id="snakes-board"></div>
-            <button id="rollDiceBtn" class="btn">Roll Dice</button>
-            <button id="resetSnakesBtn" class="btn" style="border-color: #ff0055;">Restart</button>
-            <button class="btn back-btn" id="back-snakes">⬅ Back to Menu</button>
+            <h3 style="color: #fff; margin-top: 0; text-shadow: 0 0 15px #9837ff; margin-bottom: 10px;">Snakes & Ladders</h3>
+            
+            <div class="snakes-game-wrapper">
+              <!-- Board -->
+              <div id="snakes-board"></div>
+              
+              <!-- Controls -->
+              <div class="snakes-controls">
+                <div id="snake-status">Waiting...</div>
+                <div id="dice-display">🎲</div>
+                <button id="rollDiceBtn" class="btn" style="margin-top: 0;">Roll Dice</button>
+                <button id="resetSnakesBtn" class="btn" style="border-color: #ff0055; margin-top: 10px; padding: 10px;">Restart</button>
+              </div>
+            </div>
+            
+            <button class="btn back-btn" id="back-snakes" style="margin-top: 15px;">⬅ Back to Menu</button>
           </div>
 
           <div id="ludo-section">
@@ -336,6 +375,7 @@
     var rpsMyScore = 0;
     var rpsOpponentScore = 0;
 
+    // --- BROWSER LOGIC ---
     document.getElementById('browse-go').addEventListener('click', function() {
       var query = document.getElementById('browse-input').value;
       if (query) {
@@ -439,20 +479,18 @@
       rpsMyChoice = ""; rpsOpponentChoice = "";
     });
 
-    // --- 100-SQUARE SNAKES & LADDERS WITH VISUALS ---
+    // --- SNAKES & LADDERS ---
     const snakesBoard = document.getElementById('snakes-board');
     
     // Ladders and Snakes mappings
     const laddersMap = { 2: 23, 4: 15, 8: 34, 21: 42, 28: 84, 36: 44, 51: 67, 71: 91, 80: 100 };
     const snakesMap = { 98: 40, 84: 58, 87: 49, 73: 15, 64: 24, 54: 34, 46: 5, 31: 9, 17: 7 };
-
-    // Dice Faces
     const diceFaces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
 
     function buildBoard() {
       snakesBoard.innerHTML = "";
       
-      // Generate the visual SVG overlay for snakes and ladders
+      // Draw visual SVG lines
       let svgOverlay = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svgOverlay.setAttribute("viewBox", "0 0 100 100");
       svgOverlay.style.position = "absolute";
@@ -463,15 +501,14 @@
       svgOverlay.style.pointerEvents = "none";
       svgOverlay.style.zIndex = "5";
 
-      // Helper to get coordinates for a square (1-100) in the 10x10 grid
       function getCoords(num) {
-        let row = Math.floor((num - 1) / 10); // 0 to 9
-        let col = (num - 1) % 10; // 0 to 9
-        if (row % 2 !== 0) { col = 9 - col; } // Reverse direction for odd rows
-        return { x: (col * 10) + 5, y: 95 - (row * 10) }; // Center of the cell
+        let row = Math.floor((num - 1) / 10); 
+        let col = (num - 1) % 10; 
+        if (row % 2 !== 0) { col = 9 - col; } 
+        return { x: (col * 10) + 5, y: 95 - (row * 10) }; 
       }
 
-      // Draw Ladders (Green lines)
+      // Draw Ladders
       for (let start in laddersMap) {
         let end = laddersMap[start];
         let p1 = getCoords(start);
@@ -480,39 +517,35 @@
         line.setAttribute("x1", p1.x); line.setAttribute("y1", p1.y);
         line.setAttribute("x2", p2.x); line.setAttribute("y2", p2.y);
         line.setAttribute("stroke", "#4caf50");
-        line.setAttribute("stroke-width", "1.5");
-        line.setAttribute("stroke-dasharray", "2,2");
+        line.setAttribute("stroke-width", "1");
+        line.setAttribute("stroke-dasharray", "1,1");
         svgOverlay.appendChild(line);
       }
 
-      // Draw Snakes (Red curves)
+      // Draw Snakes
       for (let start in snakesMap) {
         let end = snakesMap[start];
         let p1 = getCoords(start);
         let p2 = getCoords(end);
         let path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        let midX = (p1.x + p2.x) / 2 + (Math.random() * 10 - 5); // Wavy curve
+        let midX = (p1.x + p2.x) / 2 + (Math.random() * 10 - 5);
         let midY = (p1.y + p2.y) / 2;
         path.setAttribute("d", `M ${p1.x} ${p1.y} Q ${midX} ${midY} ${p2.x} ${p2.y}`);
         path.setAttribute("stroke", "#f44336");
-        path.setAttribute("stroke-width", "1.5");
+        path.setAttribute("stroke-width", "1");
         path.setAttribute("fill", "none");
         svgOverlay.appendChild(path);
       }
 
-      // Generate the 100 squares
       for (let i = 100; i >= 1; i--) {
         let div = document.createElement('div');
         div.className = 'sq'; div.id = 'sq-' + i; 
         div.textContent = i;
-
-        if (laddersMap[i]) div.classList.add('ladder-start');
-        if (snakesMap[i]) div.classList.add('snake-start');
-        
+        if (laddersMap[i]) div.classList.add('ladder');
+        if (snakesMap[i]) div.classList.add('snake');
         snakesBoard.appendChild(div);
       }
-      
-      snakesBoard.appendChild(svgOverlay); // Add visual layer on top
+      snakesBoard.appendChild(svgOverlay);
     }
     buildBoard();
 
@@ -553,15 +586,18 @@
     });
 
     socket.on('syncSnakes', function(data) { currentGameData = data; updateBoardVisuals(); updateSnakeStatus(); });
+    
     socket.on('snakesRolled', function(data) {
       currentGameData = data.gameData;
-      // Animate the dice
-      let dice = document.getElementById('dice-display');
-      dice.style.transform = "rotate(360deg)";
-      setTimeout(() => { dice.style.transform = "rotate(0deg)"; }, 500);
+      let diceDisplay = document.getElementById('dice-display');
       
-      dice.textContent = data.rolled; 
-      updateBoardVisuals(); updateSnakeStatus();
+      // Show the correct dice face
+      diceDisplay.textContent = diceFaces[data.rolled - 1]; 
+      diceDisplay.style.transform = "scale(1.2)";
+      setTimeout(() => { diceDisplay.style.transform = "scale(1)"; }, 200);
+
+      updateBoardVisuals(); 
+      updateSnakeStatus();
     });
 
     function updateSnakeStatus() {
@@ -573,7 +609,7 @@
       } else {
         rollBtn.disabled = false; rollBtn.style.opacity = 1;
         if (currentGameData.turn === myPlayerNumber) {
-          statusText.textContent = "Your Turn! (Player " + myPlayerNumber + ")";
+          statusText.textContent = "Your Turn!";
           statusText.style.color = "#00ff80";
         } else {
           statusText.textContent = "Waiting for Opponent...";
