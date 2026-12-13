@@ -12,9 +12,17 @@ app.get('/', (req, res) => {
 });
 
 const activeRooms = {};
+let onlineUsers = 0;
 
 io.on('connection', (socket) => {
-  
+  onlineUsers++;
+  io.emit('onlineCount', onlineUsers); // Broadcast user count
+
+  socket.on('disconnect', () => {
+    onlineUsers--;
+    io.emit('onlineCount', onlineUsers);
+  });
+
   socket.on('joinRoom', (roomId) => {
     if (activeRooms[roomId] && activeRooms[roomId].p1Id && activeRooms[roomId].p2Id) {
       socket.emit('roomFull', 'This room is already full!');
@@ -24,7 +32,13 @@ io.on('connection', (socket) => {
         p1Pos: 0, p2Pos: 0, turn: 1,
         p1Id: null, p2Id: null,
         chatHistory: [],
-        rpsP1Choice: null, rpsP2Choice: null
+        rpsP1Choice: null, rpsP2Choice: null,
+        tttBoard: ["", "", "", "", "", "", "", "", ""],
+        c4Board: [
+          ["", "", "", "", "", "", ""], ["", "", "", "", "", "", ""], ["", "", "", "", "", "", ""],
+          ["", "", "", "", "", "", ""], ["", "", "", "", "", "", ""], ["", "", "", "", "", "", ""]
+        ],
+        c4Turn: 1
       };
     }
 
@@ -42,23 +56,19 @@ io.on('connection', (socket) => {
       chatHistory: activeRooms[roomId].chatHistory 
     });
 
-    io.to(roomId).emit('syncSnakes', activeRooms[roomId]);
+    io.to(roomId).emit('syncGames', activeRooms[roomId]);
   });
 
-  // Leave Room Logic
   socket.on('leaveRoom', (roomId) => {
     socket.leave(roomId);
     if (activeRooms[roomId]) {
       if (activeRooms[roomId].p1Id === socket.id) activeRooms[roomId].p1Id = null;
       if (activeRooms[roomId].p2Id === socket.id) activeRooms[roomId].p2Id = null;
-      
-      // Notify the other player
       socket.to(roomId).emit('systemMsg', 'The other player has left the room.');
-      io.to(roomId).emit('syncSnakes', activeRooms[roomId]);
+      io.to(roomId).emit('syncGames', activeRooms[roomId]);
     }
   });
 
-  // Typing Logic
   socket.on('typing', (data) => {
     socket.to(data.roomId).emit('playerTyping', data.isTyping);
   });
@@ -73,13 +83,12 @@ io.on('connection', (socket) => {
     }
   });
 
+  // RPS
   socket.on('rpsChoice', (data) => {
     const room = activeRooms[data.roomId];
     if (!room) return;
-
     let isP1 = room.p1Id === socket.id;
     let isP2 = room.p2Id === socket.id;
-
     if (isP1) room.rpsP1Choice = data.choice;
     if (isP2) room.rpsP2Choice = data.choice;
 
@@ -91,13 +100,76 @@ io.on('connection', (socket) => {
     }
   });
 
-  socket.on('makeMove', (data) => { io.to(data.roomId).emit('gameUpdate', data); });
-  socket.on('resetGame', (roomId) => { io.to(roomId).emit('resetGame'); });
+  // Tic-Tac-Toe Win Logic
+  socket.on('makeMove', (data) => {
+    const room = activeRooms[data.roomId];
+    if (!room) return;
+    
+    room.tttBoard = data.board;
+    room.turn = data.turn;
 
+    const winPatterns = [
+      [0,1,2], [3,4,5], [6,7,8], // Rows
+      [0,3,6], [1,4,7], [2,5,8], // Cols
+      [0,4,8], [2,4,6]           // Diagonals
+    ];
+    
+    let winner = null;
+    let winLine = null;
+    for (let pattern of winPatterns) {
+      const [a,b,c] = pattern;
+      if (room.tttBoard[a] && room.tttBoard[a] === room.tttBoard[b] && room.tttBoard[a] === room.tttBoard[c]) {
+        winner = room.tttBoard[a];
+        winLine = pattern;
+        break;
+      }
+    }
+
+    io.to(data.roomId).emit('gameUpdate', { board: room.tttBoard, turn: room.turn, winner: winner, winLine: winLine });
+  });
+
+  // Connect Four Logic
+  socket.on('c4Drop', (data) => {
+    const room = activeRooms[data.roomId];
+    if (!room) return;
+    
+    // Check who is playing
+    let isP1 = room.p1Id === socket.id;
+    let myTurn = isP1 ? 1 : 2;
+    if (room.c4Turn !== myTurn) return; // Prevent out of turn clicks
+
+    let col = data.col;
+    let placed = false;
+    // Drop from bottom row (5) to top (0)
+    for (let row = 5; row >= 0; row--) {
+      if (room.c4Board[row][col] === "") {
+        room.c4Board[row][col] = isP1 ? "red" : "yellow";
+        placed = true;
+        break;
+      }
+    }
+
+    if (placed) {
+      room.c4Turn = room.c4Turn === 1 ? 2 : 1; // Switch turn
+      io.to(data.roomId).emit('c4Update', { board: room.c4Board, turn: room.c4Turn });
+    }
+  });
+
+  socket.on('resetC4', (roomId) => {
+    if (activeRooms[roomId]) {
+      activeRooms[roomId].c4Board = [
+        ["", "", "", "", "", "", ""], ["", "", "", "", "", "", ""], ["", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", ""], ["", "", "", "", "", "", ""], ["", "", "", "", "", "", ""]
+      ];
+      activeRooms[roomId].c4Turn = 1;
+      io.to(roomId).emit('c4Update', { board: activeRooms[roomId].c4Board, turn: 1 });
+    }
+  });
+
+  // Snakes & Ladders
   socket.on('rollSnakesDice', (roomId) => {
     const room = activeRooms[roomId];
     if (!room) return;
-
     let rolled = Math.floor(Math.random() * 6) + 1;
     let currentPlayer = room.turn;
     let currentPos = currentPlayer === 1 ? room.p1Pos : room.p2Pos;
@@ -106,7 +178,6 @@ io.on('connection', (socket) => {
 
     const ladders = { 2: 23, 4: 15, 8: 34, 21: 42, 28: 84, 36: 44, 51: 67, 71: 91, 80: 100 };
     const snakes = { 98: 40, 84: 58, 87: 49, 73: 15, 64: 24, 54: 34, 46: 5, 31: 9, 17: 7 };
-    
     if (ladders[newPos]) newPos = ladders[newPos];
     if (snakes[newPos]) newPos = snakes[newPos];
 
@@ -115,14 +186,13 @@ io.on('connection', (socket) => {
 
     let isWinner = (newPos === 100);
     room.turn = currentPlayer === 1 ? 2 : 1;
-    
     io.to(roomId).emit('snakesRolled', { rolled: rolled, gameData: room, winner: isWinner ? currentPlayer : null });
   });
 
   socket.on('resetSnakes', (roomId) => {
     if (activeRooms[roomId]) {
       activeRooms[roomId].p1Pos = 0; activeRooms[roomId].p2Pos = 0; activeRooms[roomId].turn = 1;
-      io.to(roomId).emit('syncSnakes', activeRooms[roomId]);
+      io.to(roomId).emit('syncGames', activeRooms[roomId]);
     }
   });
 });
