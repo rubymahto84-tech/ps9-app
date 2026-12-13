@@ -15,16 +15,11 @@ const activeRooms = {};
 
 io.on('connection', (socket) => {
   
-  // Join Room with Capacity Check
   socket.on('joinRoom', (roomId) => {
-    if (activeRooms[roomId]) {
-      // Check if room is full (already has Player 1 and Player 2)
-      if (activeRooms[roomId].p1Id && activeRooms[roomId].p2Id) {
-        socket.emit('roomFull', 'This room is already full!');
-        return;
-      }
-    } else {
-      // Create new room if it doesn't exist
+    if (activeRooms[roomId] && activeRooms[roomId].p1Id && activeRooms[roomId].p2Id) {
+      socket.emit('roomFull', 'This room is already full!');
+      return;
+    } else if (!activeRooms[roomId]) {
       activeRooms[roomId] = {
         p1Pos: 0, p2Pos: 0, turn: 1,
         p1Id: null, p2Id: null,
@@ -35,7 +30,6 @@ io.on('connection', (socket) => {
 
     socket.join(roomId);
 
-    // Assign Player 1 or Player 2
     if (!activeRooms[roomId].p1Id) {
       activeRooms[roomId].p1Id = socket.id;
     } else if (!activeRooms[roomId].p2Id && activeRooms[roomId].p1Id !== socket.id) {
@@ -51,17 +45,22 @@ io.on('connection', (socket) => {
     io.to(roomId).emit('syncSnakes', activeRooms[roomId]);
   });
 
-  // Handle Disconnect (Free up the spot)
-  socket.on('disconnect', () => {
-    for (let roomId in activeRooms) {
-      let room = activeRooms[roomId];
-      if (room.p1Id === socket.id) {
-        room.p1Id = null;
-      } else if (room.p2Id === socket.id) {
-        room.p2Id = null;
-      }
-      // If room is empty, you could delete it here, but we'll keep it so chat history stays
+  // Leave Room Logic
+  socket.on('leaveRoom', (roomId) => {
+    socket.leave(roomId);
+    if (activeRooms[roomId]) {
+      if (activeRooms[roomId].p1Id === socket.id) activeRooms[roomId].p1Id = null;
+      if (activeRooms[roomId].p2Id === socket.id) activeRooms[roomId].p2Id = null;
+      
+      // Notify the other player
+      socket.to(roomId).emit('systemMsg', 'The other player has left the room.');
+      io.to(roomId).emit('syncSnakes', activeRooms[roomId]);
     }
+  });
+
+  // Typing Logic
+  socket.on('typing', (data) => {
+    socket.to(data.roomId).emit('playerTyping', data.isTyping);
   });
 
   socket.on('chat message', (data) => {
@@ -114,8 +113,10 @@ io.on('connection', (socket) => {
     if (currentPlayer === 1) room.p1Pos = newPos;
     else room.p2Pos = newPos;
 
+    let isWinner = (newPos === 100);
     room.turn = currentPlayer === 1 ? 2 : 1;
-    io.to(roomId).emit('snakesRolled', { rolled: rolled, gameData: room });
+    
+    io.to(roomId).emit('snakesRolled', { rolled: rolled, gameData: room, winner: isWinner ? currentPlayer : null });
   });
 
   socket.on('resetSnakes', (roomId) => {
