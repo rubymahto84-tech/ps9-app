@@ -47,7 +47,6 @@
 
     #jitsi-frame { width: 100%; height: 100%; border: none; border-bottom-left-radius: 15px; border-bottom-right-radius: 15px; }
 
-    /* Browse Section */
     #browse-bar { display: flex; padding: 10px; background: rgba(0,0,0,0.5); gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
     #browse-input { flex-grow: 1; padding: 10px 15px; border-radius: 20px; border: 1px solid #00ff80; background: rgba(0,0,0,0.5); color: #fff; outline: none; }
     #browse-go { padding: 10px 20px; border-radius: 20px; border: none; background: #00ff80; color: #000; font-weight: bold; cursor: pointer; }
@@ -70,15 +69,20 @@
     #rps-result { font-size: 24px; font-weight: bold; margin-top: 20px; text-shadow: 0 0 15px #fff; }
     #rps-score { font-size: 18px; margin-top: 10px; color: #a89fcc; }
 
-    #snakes-board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; max-width: 400px; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 15px; margin: 15px 0; border: 1px solid rgba(152, 55, 255, 0.3); }
-    .sq { background: rgba(255, 255, 255, 0.03); aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; color: rgba(255, 255, 255, 0.4); position: relative; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.05); }
-    .sq.ladder { background: rgba(0, 255, 128, 0.1); color: #00ff80; border-color: #00ff80; }
-    .sq.snake { background: rgba(255, 0, 85, 0.1); color: #ff0055; border-color: #ff0055; }
-    .piece { width: 18px; height: 18px; border-radius: 50%; position: absolute; border: 2px solid #fff; }
-    .p1 { background: #82b1ff; box-shadow: 0 0 20px #82b1ff; top: 5px; left: 5px; }
-    .p2 { background: #ff6ec7; box-shadow: 0 0 20px #ff6ec7; bottom: 5px; right: 5px; }
-    #dice-display { font-size: 42px; font-weight: bold; color: #fff; text-shadow: 0 0 20px #9837ff; margin: 10px 0; }
-
+    /* --- LUDO STYLES --- */
+    #ludo-status { font-size: 20px; font-weight: bold; margin-bottom: 10px; color: #fff; text-shadow: 0 0 10px #9837ff; }
+    #ludo-board { display: flex; flex-direction: column; gap: 20px; align-items: center; margin: 15px 0; }
+    .ludo-track { display: flex; gap: 5px; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); flex-wrap: wrap; justify-content: center; max-width: 400px;}
+    .ludo-sq { width: 30px; height: 30px; background: rgba(255,255,255,0.1); border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 12px; position: relative; }
+    .ludo-sq.safe { background: rgba(0, 255, 128, 0.2); border: 1px solid #00ff80; }
+    .ludo-token { width: 20px; height: 20px; border-radius: 50%; position: absolute; border: 2px solid #fff; z-index: 5; transition: all 0.3s; }
+    .token-p1 { background: #82b1ff; box-shadow: 0 0 10px #82b1ff; }
+    .token-p2 { background: #ff6ec7; box-shadow: 0 0 10px #ff6ec7; }
+    
+    #ludo-controls { display: flex; gap: 15px; align-items: center; }
+    #ludo-dice { font-size: 40px; font-weight: bold; width: 60px; height: 60px; background: rgba(0,0,0,0.5); border: 2px solid #9837ff; border-radius: 10px; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+    #ludo-roll-btn { padding: 15px 25px; background: #9837ff; color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 16px;}
+    
     .btn { padding: 16px 25px; font-size: 16px; cursor: pointer; border-radius: 12px; font-weight: bold; width: 100%; max-width: 320px; transition: 0.3s; margin-top: 15px; background: rgba(0,0,0,0.4); color: #fff; border: 1px solid #9837ff; text-transform: uppercase; letter-spacing: 2px; }
     .btn:hover { background: #9837ff; box-shadow: 0 0 30px #9837ff; }
     #resetBtn, #resetRpsBtn { border-color: #ff0055; } #resetBtn:hover, #resetRpsBtn:hover { background: #ff0055; }
@@ -148,7 +152,6 @@
       </div>
     </div>
 
-    <!-- BROWSE SECTION -->
     <div id="section-browse" class="section-container">
       <div class="glass-card">
         <div class="section-header browse-header"><span>🌐 Web Browser</span></div>
@@ -168,7 +171,7 @@
             <button class="game-menu-btn" id="btn-ttt">❌ Tic-Tac-Toe ⭕</button>
             <button class="game-menu-btn" id="btn-snakes">🐍 Snakes & Ladders 🪜</button>
             <button class="game-menu-btn" id="btn-rps">✊ Rock, Paper, Scissors ✌️</button>
-            <button class="game-menu-btn" id="btn-ludo">🎲 Ludo (Coming Soon)</button>
+            <button class="game-menu-btn" id="btn-ludo">🎲 Ludo</button>
           </div>
 
           <div id="tic-tac-toe-section">
@@ -206,11 +209,20 @@
             <button class="btn back-btn" id="back-snakes">⬅ Back to Menu</button>
           </div>
 
+          <!-- SIMPLE LUDO SECTION -->
           <div id="ludo-section">
-            <h3 style="color: #fff; text-shadow: 0 0 15px #9837ff;">Ludo</h3>
-            <p style="color: #a89fcc;">Under construction!</p>
-            <button class="btn back-btn" id="back-ludo">⬅ Back to Menu</button>
+            <h3 style="color: #fff; text-shadow: 0 0 15px #9837ff; margin-bottom: 5px;">Ludo Race</h3>
+            <div id="ludo-status">Roll a 6 to start!</div>
+            <div id="ludo-board">
+              <div class="ludo-track" id="track-p1"></div>
+            </div>
+            <div id="ludo-controls">
+              <div id="ludo-dice">🎲</div>
+              <button id="ludo-roll-btn">Roll</button>
+            </div>
+            <button class="btn back-btn" id="back-ludo" style="margin-top: 15px;">⬅ Back to Menu</button>
           </div>
+
         </div>
       </div>
     </div>
@@ -266,6 +278,12 @@
     var rpsMyScore = 0;
     var rpsOpponentScore = 0;
 
+    // --- LUDO LOCAL VARIABLES ---
+    var ludoP1Pos = -1; // -1 means not on board
+    var ludoP2Pos = -1;
+    var ludoRolled = 0;
+    var ludoCanMove = false;
+
     function switchTab(tabName) {
       document.getElementById('section-chat').classList.remove('active');
       document.getElementById('section-games').classList.remove('active');
@@ -282,24 +300,18 @@
       if (tabName === 'video' && !videoStarted) {
         startVideo(); videoStarted = true;
       }
+      if (tabName === 'games') {
+        renderLudo(); // Refresh ludo board when opening games
+      }
     }
 
-    // --- BROWSER LOGIC ---
     document.getElementById('browse-go').addEventListener('click', function() {
       var url = document.getElementById('browse-input').value;
-      if (url && !url.startsWith('http')) {
-        url = 'https://' + url;
-      }
-      // We use a proxy to bypass iframe restrictions
+      if (url && !url.startsWith('http')) { url = 'https://' + url; }
       var proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
       document.getElementById('browser-frame').src = proxyUrl;
     });
 
-    document.getElementById('browse-input').addEventListener('keyup', function(e) {
-      if (e.key === 'Enter') document.getElementById('browse-go').click();
-    });
-
-    // --- REST OF THE LOGIC ---
     function goToMenu() {
       document.getElementById('tic-tac-toe-section').style.display = 'none';
       document.getElementById('snakes-section').style.display = 'none';
@@ -311,13 +323,74 @@
     document.getElementById('btn-ttt').addEventListener('click', () => { document.getElementById('game-menu-section').style.display = 'none'; document.getElementById('tic-tac-toe-section').style.display = 'flex'; });
     document.getElementById('btn-snakes').addEventListener('click', () => { document.getElementById('game-menu-section').style.display = 'none'; document.getElementById('snakes-section').style.display = 'flex'; });
     document.getElementById('btn-rps').addEventListener('click', () => { document.getElementById('game-menu-section').style.display = 'none'; document.getElementById('rps-section').style.display = 'flex'; });
-    document.getElementById('btn-ludo').addEventListener('click', () => { document.getElementById('game-menu-section').style.display = 'none'; document.getElementById('ludo-section').style.display = 'flex'; });
+    document.getElementById('btn-ludo').addEventListener('click', () => { document.getElementById('game-menu-section').style.display = 'none'; document.getElementById('ludo-section').style.display = 'flex'; renderLudo(); });
     
     document.getElementById('back-ttt').addEventListener('click', goToMenu);
     document.getElementById('back-snakes').addEventListener('click', goToMenu);
     document.getElementById('back-rps').addEventListener('click', goToMenu);
     document.getElementById('back-ludo').addEventListener('click', goToMenu);
 
+    // --- LUDO GAME LOGIC ---
+    function renderLudo() {
+      var track = document.getElementById('track-p1');
+      track.innerHTML = "";
+      for(var i=0; i<=15; i++) {
+        var sq = document.createElement('div');
+        sq.className = "ludo-sq";
+        if(i === 15) sq.classList.add('safe'); // Win zone
+        sq.innerHTML = i === 15 ? "🏆" : i;
+
+        if(ludoP1Pos === i) {
+          var t1 = document.createElement('div'); t1.className = "ludo-token token-p1"; sq.appendChild(t1);
+        }
+        if(ludoP2Pos === i) {
+          var t2 = document.createElement('div'); t2.className = "ludo-token token-p2"; sq.appendChild(t2);
+        }
+        track.appendChild(sq);
+      }
+    }
+
+    document.getElementById('ludo-roll-btn').addEventListener('click', function() {
+      if (!currentGameData.p1Id || !currentGameData.p2Id) {
+        document.getElementById('ludo-status').textContent = "Waiting for opponent...";
+        return;
+      }
+
+      // Only allow Player 1 to roll for now to keep it simple
+      if(myPlayerNumber !== 1) {
+        document.getElementById('ludo-status').textContent = "Waiting for Player 1 to roll...";
+        return;
+      }
+
+      ludoRolled = Math.floor(Math.random() * 6) + 1;
+      document.getElementById('ludo-dice').textContent = ludoRolled;
+      ludoCanMove = true;
+
+      if(ludoP1Pos === -1 && ludoRolled === 6) {
+        ludoP1Pos = 0;
+        document.getElementById('ludo-status').textContent = "You rolled a 6! Piece deployed.";
+        renderLudo();
+        ludoCanMove = false;
+      } else if (ludoP1Pos === -1 && ludoRolled !== 6) {
+        document.getElementById('ludo-status').textContent = "Need a 6 to start!";
+        ludoCanMove = false;
+      } else if (ludoP1Pos >= 0) {
+        document.getElementById('ludo-status').textContent = "Click a highlighted square to move!";
+        // (For simplicity, we just auto-move them based on the roll)
+        ludoP1Pos += ludoRolled;
+        if (ludoP1Pos > 15) ludoP1Pos = 15;
+        
+        if(ludoP1Pos === 15) {
+          document.getElementById('ludo-status').textContent = "🎉 YOU WIN LUDO! 🎉";
+        } else {
+          document.getElementById('ludo-status').textContent = "You moved to " + ludoP1Pos;
+        }
+        renderLudo();
+        ludoCanMove = false;
+      }
+    });
+
+    // --- ROCK PAPER SCISSORS ---
     function playRPS(choice) {
       if (rpsMyChoice !== "") return; 
       rpsMyChoice = choice;
