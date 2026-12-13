@@ -73,6 +73,7 @@ io.on('connection', (socket) => {
   socket.on('makeMove', (data) => { io.to(data.roomId).emit('gameUpdate', data); });
   socket.on('resetGame', (roomId) => { io.to(roomId).emit('resetGame'); });
 
+  // FIXED SNAKES & LADDERS LOGIC
   socket.on('rollSnakesDice', (roomId) => {
     const room = activeRooms[roomId];
     if (!room) return;
