@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PS9 - Aesthetic Experience</title>
   <style>
-    /* --- DEFAULT THEME VARIABLES --- */
+    /* --- THEME VARIABLES --- */
     :root {
       --bg: #05030a;
-      --bg-grad-1: rgba(255, 62, 108, 0.15);
-      --bg-grad-2: rgba(152, 55, 255, 0.15);
-      --bg-grad-3: rgba(62, 198, 255, 0.15);
+      --orb-1: rgba(255, 62, 108, 0.2);
+      --orb-2: rgba(152, 55, 255, 0.15);
+      --orb-3: rgba(62, 198, 255, 0.15);
       --glass-bg: rgba(255, 255, 255, 0.03);
       --glass-border: rgba(255, 255, 255, 0.08);
       --text: #ffffff;
@@ -25,12 +25,11 @@
       --header-browse: linear-gradient(90deg, rgba(0, 255, 128, 0.3), transparent);
     }
 
-    /* --- CYBERPUNK THEME --- */
     body.cyberpunk {
       --bg: #0b001a;
-      --bg-grad-1: rgba(0, 255, 204, 0.15);
-      --bg-grad-2: rgba(255, 0, 170, 0.15);
-      --bg-grad-3: rgba(255, 255, 0, 0.1);
+      --orb-1: rgba(0, 255, 204, 0.2);
+      --orb-2: rgba(255, 0, 170, 0.2);
+      --orb-3: rgba(255, 255, 0, 0.15);
       --text: #00ffcc;
       --text-muted: #ff00aa;
       --accent: #ff00aa;
@@ -43,12 +42,11 @@
       --header-browse: linear-gradient(90deg, rgba(0, 255, 204, 0.3), transparent);
     }
 
-    /* --- SUNSET THEME --- */
     body.sunset {
       --bg: #1a0b0b;
-      --bg-grad-1: rgba(255, 153, 0, 0.2);
-      --bg-grad-2: rgba(255, 0, 0, 0.15);
-      --bg-grad-3: rgba(255, 200, 0, 0.1);
+      --orb-1: rgba(255, 153, 0, 0.3);
+      --orb-2: rgba(255, 0, 0, 0.2);
+      --orb-3: rgba(255, 200, 0, 0.15);
       --text: #ffd700;
       --text-muted: #ff8c00;
       --accent: #ff4500;
@@ -61,12 +59,11 @@
       --header-browse: linear-gradient(90deg, rgba(255, 69, 0, 0.3), transparent);
     }
 
-    /* --- OCEAN THEME --- */
     body.ocean {
       --bg: #00111a;
-      --bg-grad-1: rgba(0, 119, 255, 0.2);
-      --bg-grad-2: rgba(0, 255, 255, 0.15);
-      --bg-grad-3: rgba(0, 255, 128, 0.1);
+      --orb-1: rgba(0, 119, 255, 0.25);
+      --orb-2: rgba(0, 255, 255, 0.2);
+      --orb-3: rgba(0, 255, 128, 0.15);
       --text: #e0f7fa;
       --text-muted: #00e5ff;
       --accent: #00b0ff;
@@ -81,10 +78,11 @@
 
     /* Base Setup */
     body { margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; height: 100vh; background: var(--bg); overflow: hidden; color: var(--text); transition: background 0.5s, color 0.5s; }
+    
     .orb { position: absolute; border-radius: 50%; filter: blur(120px); z-index: -1; animation: drift 15s infinite alternate ease-in-out; transition: background 0.5s; }
-    .orb-1 { width: 500px; height: 500px; background: var(--bg-grad-1); top: -100px; left: -100px; }
-    .orb-2 { width: 600px; height: 600px; background: var(--bg-grad-2); bottom: -150px; right: -100px; animation-delay: -5s; }
-    .orb-3 { width: 400px; height: 400px; background: var(--bg-grad-3); top: 30%; left: 50%; animation-duration: 20s; }
+    .orb-1 { width: 500px; height: 500px; background: var(--orb-1); top: -100px; left: -100px; }
+    .orb-2 { width: 600px; height: 600px; background: var(--orb-2); bottom: -150px; right: -100px; animation-delay: -5s; }
+    .orb-3 { width: 400px; height: 400px; background: var(--orb-3); top: 30%; left: 50%; animation-duration: 20s; }
     @keyframes drift { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-50px, 50px) scale(1.1); } 100% { transform: translate(50px, -50px) scale(0.9); } }
 
     .sparkle-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; z-index: 0; pointer-events: none; }
@@ -92,7 +90,14 @@
     @keyframes floatUp { 0% { transform: translateY(0) scale(1); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(-100vh) scale(0.5); opacity: 0; } }
 
     #login-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; position: relative; z-index: 10; }
-    .welcome-title { font-size: 90px; font-weight: 900; margin: 0; background: linear-gradient(45deg, var(--accent), var(--text-muted)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 50px var(--accent-glow); letter-spacing: 12px; animation: pulseGlow 3s infinite alternate; display: flex; align-items: center; gap: 20px; transition: 0.5s; }
+    
+    .welcome-title { 
+      font-size: 90px; font-weight: 900; margin: 0; 
+      background: linear-gradient(45deg, var(--accent), var(--text-muted)); 
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+      text-shadow: 0 0 50px var(--accent-glow); letter-spacing: 12px; 
+      animation: pulseGlow 3s infinite alternate; display: flex; align-items: center; gap: 20px; transition: 0.5s; 
+    }
     @keyframes pulseGlow { 0% { text-shadow: 0 0 20px var(--accent-glow); } 100% { text-shadow: 0 0 60px var(--accent-glow), 0 0 100px var(--text-muted); } }
 
     .login-box { background: var(--glass-bg); backdrop-filter: blur(30px); padding: 40px; border-radius: 25px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 0 30px var(--accent-glow); text-align: center; border: 1px solid var(--glass-border); width: 100%; max-width: 400px; position: relative; animation: boxPulse 4s infinite alternate; transition: 0.5s; }
@@ -281,7 +286,7 @@
           </div>
 
           <div id="tic-tac-toe-section">
-            <h3 style="color: #fff; margin: 0; text-shadow: 0 0 15px var(--accent);">Tic-Tac-Toe</h3>
+            <h3 style="color: var(--text); margin: 0; text-shadow: 0 0 15px var(--accent);">Tic-Tac-Toe</h3>
             <div id="status">Turn: X</div>
             <div id="board">
               <div class="cell" data-index="0"></div><div class="cell" data-index="1"></div><div class="cell" data-index="2"></div>
@@ -293,7 +298,7 @@
           </div>
 
           <div id="rps-section">
-            <h3 style="color: #fff; margin: 0; text-shadow: 0 0 15px var(--text-muted);">Rock, Paper, Scissors</h3>
+            <h3 style="color: var(--text); margin: 0; text-shadow: 0 0 15px var(--text-muted);">Rock, Paper, Scissors</h3>
             <div id="rps-result">Make your choice!</div>
             <div id="rps-choices">
               <button class="rps-btn" onclick="playRPS('rock')">✊</button>
@@ -306,7 +311,7 @@
           </div>
 
           <div id="snakes-section">
-            <h3 style="color: #fff; margin-top: 0; text-shadow: 0 0 15px var(--text-muted); margin-bottom: 10px;">Snakes & Ladders</h3>
+            <h3 style="color: var(--text); margin-top: 0; text-shadow: 0 0 15px var(--text-muted); margin-bottom: 10px;">Snakes & Ladders</h3>
             <div class="snakes-game-wrapper">
               <div id="snakes-board"></div>
               <div class="snakes-controls">
@@ -320,7 +325,7 @@
           </div>
 
           <div id="ludo-section">
-            <h3 style="color: #fff; text-shadow: 0 0 15px var(--text-muted); margin-bottom: 5px;">Ludo King</h3>
+            <h3 style="color: var(--text); text-shadow: 0 0 15px var(--text-muted); margin-bottom: 5px;">Ludo King</h3>
             <div id="ludo-status">Roll a 6 to start!</div>
             <div id="real-ludo-board"></div>
             <div id="ludo-controls">
@@ -341,9 +346,8 @@
         
         <div id="emoji-picker"></div>
         
-        <!-- THEME PICKER -->
         <div id="theme-modal">
-          <div class="theme-option" onclick="setTheme('default')" style="background: #05030a; color: #fff;">💖 Neon Love (Default)</div>
+          <div class="theme-option" onclick="setTheme('default')" style="background: #05030a; color: #fff;">💖 Neon Love</div>
           <div class="theme-option" onclick="setTheme('cyberpunk')" style="background: #0b001a; color: #00ffcc;">🤖 Cyberpunk</div>
           <div class="theme-option" onclick="setTheme('sunset')" style="background: #1a0b0b; color: #ffd700;">🌅 Sunset</div>
           <div class="theme-option" onclick="setTheme('ocean')" style="background: #00111a; color: #e0f7fa;">🌊 Ocean</div>
@@ -375,7 +379,6 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
-    // Sparkles
     const sparkleContainer = document.getElementById('sparkle-container');
     for(let i=0; i<40; i++) {
       let sparkle = document.createElement('div');
@@ -383,8 +386,7 @@
       sparkle.style.left = Math.random() * 100 + '%';
       sparkle.style.animationDelay = Math.random() * 8 + 's';
       sparkle.style.animationDuration = (Math.random() * 5 + 5) + 's';
-      let colors = ['#fff', '#ff3e6c', '#9837ff', '#3ec6ff'];
-      sparkle.style.boxShadow = `0 0 10px ${colors[Math.floor(Math.random()*colors.length)]}`;
+      sparkle.style.boxShadow = `0 0 10px #fff`;
       sparkleContainer.appendChild(sparkle);
     }
 
@@ -404,11 +406,11 @@
     var themeModal = document.getElementById('theme-modal');
 
     function setTheme(themeName) {
-      document.body.className = ''; // Clear previous theme
+      document.body.className = ''; 
       if (themeName !== 'default') {
         document.body.classList.add(themeName);
       }
-      themeModal.style.display = 'none'; // Close modal after choosing
+      themeModal.style.display = 'none'; 
     }
 
     themeBtn.addEventListener('click', function(e) {
@@ -416,7 +418,6 @@
       themeModal.style.display = themeModal.style.display === 'flex' ? 'none' : 'flex';
     });
 
-    // Close theme modal when clicking outside
     document.addEventListener('click', function(event) {
       if (!themeModal.contains(event.target) && event.target !== themeBtn) {
         themeModal.style.display = 'none';
@@ -529,7 +530,6 @@
 
     // --- SNAKES & LADDERS ---
     const snakesBoard = document.getElementById('snakes-board');
-    
     const laddersMap = { 2: 23, 4: 15, 8: 34, 21: 42, 28: 84, 36: 44, 51: 67, 71: 91, 80: 100 };
     const snakesMap = { 98: 40, 84: 58, 87: 49, 73: 15, 64: 24, 54: 34, 46: 5, 31: 9, 17: 7 };
     const diceFaces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
