@@ -738,7 +738,7 @@
         var query = gifSearch.value;
         if (query) {
           // We use the v2 endpoint which is more compatible
-          fetch(`https://api.klipy.com/v2/search?q=${query}&key=${mRgEsYpufIBejE1PcoL6w9GmqUQmh0R7XaBsT3PMiCACgxyeilnGa8iEfz9Gm3BT}&limit=6`)
+          fetch(`https://api.klipy.com/v2/search?q=${query}&key=${"mRgEsYpufIBejE1PcoL6w9GmqUQmh0R7XaBsT3PMiCACgxyeilnGa8iEfz9Gm3BT"}&limit=6`)
             .then(response => {
               if (!response.ok) {
                 throw new Error('Network response was not ok');
