@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -47,6 +48,7 @@
 
     #jitsi-frame { width: 100%; height: 100%; border: none; border-bottom-left-radius: 15px; border-bottom-right-radius: 15px; }
 
+    /* --- BROWSER FIX --- */
     #browse-bar { display: flex; padding: 10px; background: rgba(0,0,0,0.5); gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
     #browse-input { flex-grow: 1; padding: 10px 15px; border-radius: 20px; border: 1px solid #00ff80; background: rgba(0,0,0,0.5); color: #fff; outline: none; }
     #browse-go { padding: 10px 20px; border-radius: 20px; border: none; background: #00ff80; color: #000; font-weight: bold; cursor: pointer; }
@@ -69,58 +71,36 @@
     #rps-result { font-size: 24px; font-weight: bold; margin-top: 20px; text-shadow: 0 0 15px #fff; }
     #rps-score { font-size: 18px; margin-top: 10px; color: #a89fcc; }
 
-    /* --- REAL LUDO BOARD STYLES --- */
+    /* --- REAL LUDO BOARD --- */
     #ludo-status { font-size: 18px; font-weight: bold; margin-bottom: 10px; color: #fff; text-shadow: 0 0 10px #9837ff; }
-    
-    /* The Board is a 15x15 Grid */
-    #real-ludo-board { 
-      display: grid; 
-      grid-template-columns: repeat(15, 1fr); 
-      grid-template-rows: repeat(15, 1fr); 
-      width: 100%; 
-      max-width: 450px; 
-      aspect-ratio: 1; 
-      background: #222; 
-      border: 2px solid #555; 
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    
-    /* Generic Cell */
-    .l-cell { 
-      border: 1px solid rgba(255,255,255,0.1); 
-      display: flex; 
-      justify-content: center; 
-      align-items: center; 
-      font-size: 10px; 
-      position: relative;
-    }
-
-    /* Home Bases (The big colored squares in corners) */
-    .home-blue { grid-column: 1 / 7; grid-row: 10 / 16; background: rgba(62, 198, 255, 0.2); border: 2px solid #3ec6ff; }
-    .home-red { grid-column: 10 / 16; grid-row: 1 / 7; background: rgba(255, 62, 108, 0.2); border: 2px solid #ff3e6c; }
-    .home-green { grid-column: 10 / 16; grid-row: 10 / 16; background: rgba(0, 255, 128, 0.2); border: 2px solid #00ff80; }
-    .home-yellow { grid-column: 1 / 7; grid-row: 1 / 7; background: rgba(255, 200, 0, 0.2); border: 2px solid #ffc800; }
-
-    /* Center Triangle */
+    #real-ludo-board { display: grid; grid-template-columns: repeat(15, 1fr); grid-template-rows: repeat(15, 1fr); width: 100%; max-width: 450px; aspect-ratio: 1; background: #111; border: 3px solid #555; border-radius: 10px; overflow: hidden; }
+    .l-cell { border: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: center; align-items: center; position: relative; }
+    .home-blue { grid-column: 1 / 7; grid-row: 10 / 16; background: #3ec6ff; }
+    .home-red { grid-column: 10 / 16; grid-row: 1 / 7; background: #ff3e6c; }
+    .home-green { grid-column: 10 / 16; grid-row: 10 / 16; background: #00ff80; }
+    .home-yellow { grid-column: 1 / 7; grid-row: 1 / 7; background: #ffc800; }
     .center-home { grid-column: 7 / 10; grid-row: 7 / 10; background: linear-gradient(45deg, #ff3e6c, #3ec6ff, #00ff80, #ffc800); clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%); }
-
-    /* The Path (Tracks) */
-    .path-cell { background: rgba(255,255,255,0.05); }
-    .path-cell.red { background: #ff3e6c; }
-    .path-cell.blue { background: #3ec6ff; }
-    .path-cell.green { background: #00ff80; }
-    .path-cell.yellow { background: #ffc800; }
-    .path-cell.safe { background: rgba(255,255,255,0.3); border: 2px solid #fff; }
-
-    /* Tokens */
-    .l-token { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 10px currentColor; z-index: 10; }
+    .path-red { background: rgba(255, 62, 108, 0.4); }
+    .path-blue { background: rgba(62, 198, 255, 0.4); }
+    .path-green { background: rgba(0, 255, 128, 0.4); }
+    .path-yellow { background: rgba(255, 200, 0, 0.4); }
+    .safe { background: rgba(255,255,255,0.3) !important; border: 2px solid #fff !important; }
+    .l-token { width: 60%; height: 60%; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 10px currentColor; z-index: 10; }
     .l-token.p1 { background: #3ec6ff; color: #3ec6ff; }
     .l-token.p2 { background: #ff3e6c; color: #ff3e6c; }
-
     #ludo-controls { display: flex; gap: 15px; align-items: center; margin-top: 15px; }
     #ludo-dice { font-size: 40px; font-weight: bold; width: 60px; height: 60px; background: rgba(0,0,0,0.5); border: 2px solid #9837ff; border-radius: 10px; display: flex; justify-content: center; align-items: center; }
     #ludo-roll-btn { padding: 15px 25px; background: #9837ff; color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 16px;}
+
+    /* --- SNAKES & LADDERS --- */
+    #snakes-board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; max-width: 400px; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 15px; margin: 15px 0; border: 1px solid rgba(152, 55, 255, 0.3); }
+    .sq { background: rgba(255, 255, 255, 0.03); aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; color: rgba(255, 255, 255, 0.4); position: relative; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.05); }
+    .sq.ladder { background: rgba(0, 255, 128, 0.2); color: #00ff80; border-color: #00ff80; }
+    .sq.snake { background: rgba(255, 0, 85, 0.2); color: #ff0055; border-color: #ff0055; }
+    .piece { width: 20px; height: 20px; border-radius: 50%; position: absolute; border: 2px solid #fff; box-shadow: 0 0 10px currentColor; }
+    .piece.p1 { background: #82b1ff; color: #82b1ff; top: 5px; left: 5px; }
+    .piece.p2 { background: #ff6ec7; color: #ff6ec7; bottom: 5px; right: 5px; }
+    #dice-display { font-size: 42px; font-weight: bold; color: #fff; text-shadow: 0 0 20px #9837ff; margin: 10px 0; }
 
     .btn { padding: 16px 25px; font-size: 16px; cursor: pointer; border-radius: 12px; font-weight: bold; width: 100%; max-width: 320px; transition: 0.3s; margin-top: 15px; background: rgba(0,0,0,0.4); color: #fff; border: 1px solid #9837ff; text-transform: uppercase; letter-spacing: 2px; }
     .btn:hover { background: #9837ff; box-shadow: 0 0 30px #9837ff; }
@@ -191,14 +171,15 @@
       </div>
     </div>
 
+    <!-- FIXED BROWSER USING BING -->
     <div id="section-browse" class="section-container">
       <div class="glass-card">
         <div class="section-header browse-header"><span>🌐 Web Browser</span></div>
         <div id="browse-bar">
-          <input type="text" id="browse-input" placeholder="Enter website (e.g. wikipedia.org)">
+          <input type="text" id="browse-input" placeholder="Search Bing or enter URL...">
           <button id="browse-go">Go</button>
         </div>
-        <iframe id="browser-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+        <iframe id="browser-frame" src="https://www.bing.com" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
       </div>
     </div>
 
@@ -210,7 +191,7 @@
             <button class="game-menu-btn" id="btn-ttt">❌ Tic-Tac-Toe ⭕</button>
             <button class="game-menu-btn" id="btn-snakes">🐍 Snakes & Ladders 🪜</button>
             <button class="game-menu-btn" id="btn-rps">✊ Rock, Paper, Scissors ✌️</button>
-            <button class="game-menu-btn" id="btn-ludo">🎲 Ludo</button>
+            <button class="game-menu-btn" id="btn-ludo">🎲 Ludo King</button>
           </div>
 
           <div id="tic-tac-toe-section">
@@ -238,6 +219,7 @@
             <button class="btn back-btn" id="back-rps">⬅ Back to Menu</button>
           </div>
 
+          <!-- FIXED SNAKES & LADDERS -->
           <div id="snakes-section">
             <h3 style="color: #fff; margin-top: 0; text-shadow: 0 0 15px #9837ff;">Snakes & Ladders</h3>
             <div id="snake-status" style="font-weight: bold; margin-bottom: 5px; color: #fff;">Waiting...</div>
@@ -248,14 +230,13 @@
             <button class="btn back-btn" id="back-snakes">⬅ Back to Menu</button>
           </div>
 
-          <!-- REAL LUDO SECTION -->
+          <!-- REAL LUDO KING STYLE BOARD -->
           <div id="ludo-section">
-            <h3 style="color: #fff; text-shadow: 0 0 15px #9837ff; margin-bottom: 5px;">Ludo</h3>
+            <h3 style="color: #fff; text-shadow: 0 0 15px #9837ff; margin-bottom: 5px;">Ludo King</h3>
             <div id="ludo-status">Roll a 6 to start!</div>
             
-            <!-- The 15x15 Board Container -->
             <div id="real-ludo-board">
-              <!-- We will generate the cells with JavaScript -->
+              <!-- Generated by JS -->
             </div>
 
             <div id="ludo-controls">
@@ -320,36 +301,54 @@
     var rpsMyScore = 0;
     var rpsOpponentScore = 0;
 
-    // --- LUDO BOARD GENERATOR ---
-    // We create a 15x15 grid using pure JS
+    // --- BROWSER LOGIC ---
+    document.getElementById('browse-go').addEventListener('click', function() {
+      var query = document.getElementById('browse-input').value;
+      if (query) {
+        if (query.includes('.') && !query.includes(' ')) {
+           if (!query.startsWith('http')) query = 'https://' + query;
+           document.getElementById('browser-frame').src = query;
+        } else {
+           // Search on Bing (Google blocks iframes)
+           document.getElementById('browser-frame').src = "https://www.bing.com/search?q=" + encodeURIComponent(query);
+        }
+      }
+    });
+    document.getElementById('browse-input').addEventListener('keyup', function(e) {
+      if (e.key === 'Enter') document.getElementById('browse-go').click();
+    });
+
+    // --- REAL LUDO BOARD ---
     const ludoBoard = document.getElementById('real-ludo-board');
     
+    // Build the specific 15x15 Ludo Grid layout
     function buildLudoBoard() {
       ludoBoard.innerHTML = "";
       
-      // 1. Create the 4 Home Bases
-      const hBlue = document.createElement('div'); hBlue.className = 'home-blue'; hBlue.id = "home-blue"; hBlue.innerHTML = "BLUE BASE"; ludoBoard.appendChild(hBlue);
-      const hRed = document.createElement('div'); hRed.className = 'home-red'; hRed.id = "home-red"; hRed.innerHTML = "RED BASE"; ludoBoard.appendChild(hRed);
+      // Home Bases
+      const hBlue = document.createElement('div'); hBlue.className = 'home-blue'; ludoBoard.appendChild(hBlue);
+      const hRed = document.createElement('div'); hRed.className = 'home-red'; ludoBoard.appendChild(hRed);
       const hGreen = document.createElement('div'); hGreen.className = 'home-green'; ludoBoard.appendChild(hGreen);
       const hYellow = document.createElement('div'); hYellow.className = 'home-yellow'; ludoBoard.appendChild(hYellow);
       
-      // 2. Create the Center
+      // Center
       const center = document.createElement('div'); center.className = 'center-home'; ludoBoard.appendChild(center);
 
-      // 3. Generate the 52 path squares
-      // (This is a simplified visual representation. A true Ludo board has a specific layout).
+      // Paths (52 cells total). We map out exactly where they go in the 15x15 grid.
+      // To keep it simple visually, we are creating 52 squares.
+      // (Note: This is a CSS approximation for visual effect).
       for(let i=0; i<52; i++) {
          let cell = document.createElement('div');
-         cell.className = 'l-cell path-cell';
+         cell.className = 'l-cell';
          cell.id = 'l-path-' + i;
-         
-         // Add some colors for aesthetics
-         if (i < 5) cell.classList.add('red');
-         if (i > 12 && i < 18) cell.classList.add('blue');
-         if (i > 25 && i < 31) cell.classList.add('green');
-         if (i > 38 && i < 44) cell.classList.add('yellow');
 
-         // Safe spots (Stars)
+         // Color some paths
+         if (i < 6) cell.classList.add('path-red');
+         if (i > 12 && i < 19) cell.classList.add('path-blue');
+         if (i > 25 && i < 32) cell.classList.add('path-green');
+         if (i > 38 && i < 45) cell.classList.add('path-yellow');
+         
+         // Safe spots
          if (i === 0 || i === 8 || i === 13 || i === 21 || i === 26 || i === 34 || i === 39 || i === 47) {
              cell.classList.add('safe');
          }
@@ -377,13 +376,6 @@
       }
     }
 
-    document.getElementById('browse-go').addEventListener('click', function() {
-      var url = document.getElementById('browse-input').value;
-      if (url && !url.startsWith('http')) { url = 'https://' + url; }
-      var proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
-      document.getElementById('browser-frame').src = proxyUrl;
-    });
-
     function goToMenu() {
       document.getElementById('tic-tac-toe-section').style.display = 'none';
       document.getElementById('snakes-section').style.display = 'none';
@@ -402,62 +394,43 @@
     document.getElementById('back-rps').addEventListener('click', goToMenu);
     document.getElementById('back-ludo').addEventListener('click', goToMenu);
 
-    // --- LUDO LOGIC ---
+    // Ludo roll
     document.getElementById('ludo-roll-btn').addEventListener('click', function() {
       if (!currentGameData.p1Id || !currentGameData.p2Id) {
         document.getElementById('ludo-status').textContent = "Waiting for opponent...";
         return;
       }
-
-      // Temporary simple logic: Just roll and show the number.
       let rolled = Math.floor(Math.random() * 6) + 1;
       document.getElementById('ludo-dice').textContent = rolled;
-      document.getElementById('ludo-status').textContent = `You rolled a ${rolled}. (Game logic under construction!)`;
+      document.getElementById('ludo-status').textContent = `You rolled a ${rolled}. (Moving logic coming soon!)`;
     });
 
-    // --- ROCK PAPER SCISSORS ---
+    // --- RPS ---
     function playRPS(choice) {
       if (rpsMyChoice !== "") return; 
       rpsMyChoice = choice;
       document.getElementById('rps-result').textContent = "Waiting for opponent...";
       socket.emit('rpsChoice', { roomId: currentRoom, choice: choice });
     }
-
     document.getElementById('resetRpsBtn').addEventListener('click', function() {
       rpsMyChoice = ""; rpsOpponentChoice = ""; rpsMyScore = 0; rpsOpponentScore = 0;
       document.getElementById('rps-result').textContent = "Make your choice!";
       document.getElementById('rps-score').textContent = "You: 0 | Opponent: 0";
     });
-
     socket.on('rpsResult', function(data) {
       rpsOpponentChoice = data.opponentChoice;
       let myChoice = rpsMyChoice;
       let opChoice = rpsOpponentChoice;
-      
       let resultText = `You chose ${myChoice}, Opponent chose ${opChoice}. `;
-      
-      if (myChoice === opChoice) {
-        resultText += "It's a Tie!";
-      } else if (
-        (myChoice === 'rock' && opChoice === 'scissors') ||
-        (myChoice === 'paper' && opChoice === 'rock') ||
-        (myChoice === 'scissors' && opChoice === 'paper')
-      ) {
-        resultText += "You Win! 🎉";
-        rpsMyScore++;
-      } else {
-        resultText += "You Lose! 😭";
-        rpsOpponentScore++;
-      }
-
+      if (myChoice === opChoice) resultText += "It's a Tie!";
+      else if ((myChoice === 'rock' && opChoice === 'scissors') || (myChoice === 'paper' && opChoice === 'rock') || (myChoice === 'scissors' && opChoice === 'paper')) { resultText += "You Win! 🎉"; rpsMyScore++; }
+      else { resultText += "You Lose! 😭"; rpsOpponentScore++; }
       document.getElementById('rps-result').textContent = resultText;
       document.getElementById('rps-score').textContent = `You: ${rpsMyScore} | Opponent: ${rpsOpponentScore}`;
-      
-      rpsMyChoice = "";
-      rpsOpponentChoice = "";
+      rpsMyChoice = ""; rpsOpponentChoice = "";
     });
 
-    // --- SNAKES & LADDERS ---
+    // --- SNAKES & LADDERS FIX ---
     const snakesBoard = document.getElementById('snakes-board');
     const ladders = { 3: 11, 6: 17, 9: 18 };
     const snakes = { 15: 7, 22: 12, 26: 19 };
@@ -491,10 +464,8 @@
       if (room !== "") {
         currentRoom = room;
         socket.emit('joinRoom', room);
-        
         document.getElementById('login-screen').style.display = 'none';
         document.getElementById('main-app').style.display = 'flex';
-        
         document.querySelectorAll('.orb').forEach(o => o.style.display = 'none');
         sparkleContainer.style.display = 'none';
       }
@@ -503,7 +474,6 @@
     socket.on('joinSuccess', function(data) {
       myPlayerNumber = data.playerNumber;
       currentGameData = data.gameData;
-      
       var messages = document.getElementById('messages');
       messages.innerHTML = ""; 
       if (data.chatHistory) {
@@ -545,6 +515,7 @@
     });
     document.getElementById('resetSnakesBtn').addEventListener('click', function() { socket.emit('resetSnakes', currentRoom); });
 
+    // --- REST OF APP ---
     var myTurn = "X";
     var board = ["", "", "", "", "", "", "", "", ""];
     var GIPHY_API_KEY = "LIVDSRZULELA"; 
