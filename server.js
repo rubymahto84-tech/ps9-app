@@ -15,6 +15,7 @@ const activeRooms = {};
 
 io.on('connection', (socket) => {
   
+  // Join Room
   socket.on('joinRoom', (roomId) => {
     if (!activeRooms[roomId]) {
       activeRooms[roomId] = {
@@ -42,6 +43,7 @@ io.on('connection', (socket) => {
     io.to(roomId).emit('syncSnakes', activeRooms[roomId]);
   });
 
+  // Chat
   socket.on('chat message', (data) => {
     const room = activeRooms[data.roomId];
     if (room) {
@@ -51,6 +53,7 @@ io.on('connection', (socket) => {
     }
   });
 
+  // Rock Paper Scissors
   socket.on('rpsChoice', (data) => {
     const room = activeRooms[data.roomId];
     if (!room) return;
@@ -70,10 +73,11 @@ io.on('connection', (socket) => {
     }
   });
 
+  // Tic-Tac-Toe
   socket.on('makeMove', (data) => { io.to(data.roomId).emit('gameUpdate', data); });
   socket.on('resetGame', (roomId) => { io.to(roomId).emit('resetGame'); });
 
-  // FIXED SNAKES & LADDERS LOGIC
+  // Snakes & Ladders (100 Squares)
   socket.on('rollSnakesDice', (roomId) => {
     const room = activeRooms[roomId];
     if (!room) return;
@@ -81,24 +85,37 @@ io.on('connection', (socket) => {
     let rolled = Math.floor(Math.random() * 6) + 1;
     let currentPlayer = room.turn;
     let currentPos = currentPlayer === 1 ? room.p1Pos : room.p2Pos;
+    
+    // Add the roll to the current position
     let newPos = currentPos + rolled;
-    if (newPos > 30) newPos = 30; 
+    
+    // Max position is 100
+    if (newPos > 100) newPos = 100; 
 
-    const ladders = { 3: 11, 6: 17, 9: 18 };
-    const snakes = { 15: 7, 22: 12, 26: 19 };
+    // The 100-Square Snakes & Ladders Map
+    const ladders = { 2: 23, 4: 15, 8: 34, 21: 42, 28: 84, 36: 44, 51: 67, 71: 91, 80: 100 };
+    const snakes = { 98: 40, 84: 58, 87: 49, 73: 15, 64: 24, 54: 34, 46: 5, 31: 9, 17: 7 };
+    
+    // Check if the new position hits a ladder or snake
     if (ladders[newPos]) newPos = ladders[newPos];
     if (snakes[newPos]) newPos = snakes[newPos];
 
+    // Save the new position
     if (currentPlayer === 1) room.p1Pos = newPos;
     else room.p2Pos = newPos;
 
+    // Switch turn
     room.turn = currentPlayer === 1 ? 2 : 1;
+    
+    // Send the update to both players
     io.to(roomId).emit('snakesRolled', { rolled: rolled, gameData: room });
   });
 
   socket.on('resetSnakes', (roomId) => {
     if (activeRooms[roomId]) {
-      activeRooms[roomId].p1Pos = 0; activeRooms[roomId].p2Pos = 0; activeRooms[roomId].turn = 1;
+      activeRooms[roomId].p1Pos = 0; 
+      activeRooms[roomId].p2Pos = 0; 
+      activeRooms[roomId].turn = 1;
       io.to(roomId).emit('syncSnakes', activeRooms[roomId]);
     }
   });
