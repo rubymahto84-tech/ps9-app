@@ -733,41 +733,48 @@
     document.getElementById('gif-btn').addEventListener('click', function() { gifModal.style.display = 'flex'; });
     document.getElementById('close-gif').addEventListener('click', function() { gifModal.style.display = 'none'; });
 
-    
-                     gifSearch.addEventListener('keyup', function(e) {
+        gifSearch.addEventListener('keyup', function(e) {
       if (e.key === 'Enter') {
         var query = gifSearch.value;
         if (query) {
-          // Changed to Klipy's search endpoint
-          fetch(`https://api.klipy.com/v1/gifs/search?q=${query}&key=${KLIPY_API_KEY}&limit=6`)
-            .then(response => response.json())
+          // We use the v2 endpoint which is more compatible
+          fetch(`https://api.klipy.com/v2/search?q=${query}&key=${mRgEsYpufIBejE1PcoL6w9GmqUQmh0R7XaBsT3PMiCACgxyeilnGa8iEfz9Gm3BT}&limit=6`)
+            .then(response => {
+              if (!response.ok) {
+                throw new Error('Network response was not ok');
+              }
+              return response.json();
+            })
             .then(data => {
               gifResults.innerHTML = "";
-              // Klipy's data structure might be slightly different, we handle it here
-              let gifs = data.data || data.results || data; 
+              // The structure is data.results
+              let gifs = data.results || []; 
               
-              if (gifs && gifs.length > 0) {
+              if (gifs.length > 0) {
                 gifs.forEach(gif => {
-                  // Find the URL (Klipy usually uses .url or .images.original.url)
-                  let gifUrl = gif.url || gif.images?.original?.url || gif.media?.[0]?.gif?.url;
+                  // According to Klipy docs, the GIF URL is in media_formats -> gif -> url
+                  let gifUrl = gif.media_formats?.gif?.url || gif.media_formats?.tinygif?.url;
                   
                   if (gifUrl) {
                     var img = document.createElement('img');
                     img.src = gifUrl; 
                     img.addEventListener('click', function() {
                       socket.emit('chat message', { roomId: currentRoom, msg: `[GIF]${gifUrl}` });
-                      gifModal.style.display = 'none'; gifSearch.value = ""; gifResults.innerHTML = "";
+                      gifModal.style.display = 'none'; 
+                      gifSearch.value = ""; 
+                      gifResults.innerHTML = "";
                     });
                     gifResults.appendChild(img);
                   }
                 });
               } else { 
-                gifResults.innerHTML = "<p style='color:red;'>No GIFs found.</p>"; 
+                gifResults.innerHTML = "<p style='color:red;'>No GIFs found. Try another search.</p>"; 
               }
             })
             .catch(error => {
               console.error("Error fetching GIFs:", error);
-              gifResults.innerHTML = "<p style='color:red;'>Error loading GIFs.</p>";
+              // The error might be because the key is wrong or the endpoint is blocked
+              gifResults.innerHTML = "<p style='color:red;'>Error loading GIFs. Check your API key or internet connection.</p>";
             });
         }
       }
