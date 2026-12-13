@@ -15,8 +15,16 @@ const activeRooms = {};
 
 io.on('connection', (socket) => {
   
+  // Join Room with Capacity Check
   socket.on('joinRoom', (roomId) => {
-    if (!activeRooms[roomId]) {
+    if (activeRooms[roomId]) {
+      // Check if room is full (already has Player 1 and Player 2)
+      if (activeRooms[roomId].p1Id && activeRooms[roomId].p2Id) {
+        socket.emit('roomFull', 'This room is already full!');
+        return;
+      }
+    } else {
+      // Create new room if it doesn't exist
       activeRooms[roomId] = {
         p1Pos: 0, p2Pos: 0, turn: 1,
         p1Id: null, p2Id: null,
@@ -27,6 +35,7 @@ io.on('connection', (socket) => {
 
     socket.join(roomId);
 
+    // Assign Player 1 or Player 2
     if (!activeRooms[roomId].p1Id) {
       activeRooms[roomId].p1Id = socket.id;
     } else if (!activeRooms[roomId].p2Id && activeRooms[roomId].p1Id !== socket.id) {
@@ -42,7 +51,19 @@ io.on('connection', (socket) => {
     io.to(roomId).emit('syncSnakes', activeRooms[roomId]);
   });
 
-  // UPDATED CHAT LOGIC: Includes senderId so we know who sent it
+  // Handle Disconnect (Free up the spot)
+  socket.on('disconnect', () => {
+    for (let roomId in activeRooms) {
+      let room = activeRooms[roomId];
+      if (room.p1Id === socket.id) {
+        room.p1Id = null;
+      } else if (room.p2Id === socket.id) {
+        room.p2Id = null;
+      }
+      // If room is empty, you could delete it here, but we'll keep it so chat history stays
+    }
+  });
+
   socket.on('chat message', (data) => {
     const room = activeRooms[data.roomId];
     if (room) {
