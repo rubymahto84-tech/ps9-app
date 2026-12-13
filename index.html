@@ -676,7 +676,7 @@
     // --- REST OF APP ---
     var myTurn = "X";
     var board = ["", "", "", "", "", "", "", "", ""];
-    var GIPHY_API_KEY = "LIVDSRZULELA"; 
+    var KLIPY_API_KEY = "mRgEsYpufIBejE1PcoL6w9GmqUQmh0R7XaBsT3PMiCACgxyeilnGa8iEfz9Gm3BT"; 
 
     var jitsiFrame = document.getElementById('jitsi-frame');
     function startVideo() {
@@ -737,7 +737,7 @@
       if (e.key === 'Enter') {
         var query = gifSearch.value;
         if (query) {
-          fetch(`https://g.tenor.com/v1/search?q=${query}&key=${GIPHY_API_KEY}&limit=6`)
+          fetch(`https://api.klipy.com/v1/gifs/search?q=${query}&key=${KLIPY_API_KEY}&limit=6`)
             .then(response => response.json())
             .then(data => {
               gifResults.innerHTML = "";
